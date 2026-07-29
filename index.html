@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Bestie! ✨🎂</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Dancing+Script:wght@700&family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Dynamic Fireworks & Star Background -->
+    <canvas id="bgCanvas"></canvas>
+
+    <!-- Ambient Audio Synth Controls -->
+    <div class="audio-control" id="audioToggleBtn" title="Play Birthday Music">
+        <i class="fa-solid fa-music"></i>
+        <span class="audio-text">Play Sound</span>
+    </div>
+
+    <!-- Edit Mode Toggle Button -->
+    <button class="edit-mode-btn" id="openSettingsBtn" title="Customize Bestie's Name & Details">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Customize Surprise
+    </button>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-sliders"></i> Customize Your Wishes</h2>
+                <button class="close-modal-btn" id="closeSettingsBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="inputBestieName">Best Friend's Name / Nickname:</label>
+                    <input type="text" id="inputBestieName" placeholder="e.g. Sarah / Bestie / Princess">
+                </div>
+                <div class="form-group">
+                    <label for="inputSenderName">Your Name:</label>
+                    <input type="text" id="inputSenderName" placeholder="e.g. Alex / Your Buddy">
+                </div>
+                <div class="form-group">
+                    <label for="inputCustomWish">Special Headline Message:</label>
+                    <textarea id="inputCustomWish" rows="3" placeholder="Enter your core birthday wish here..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Memories Photos (Paste Image URLs or leave blank for default):</label>
+                    <input type="text" id="photoUrl1" placeholder="Photo 1 URL">
+                    <input type="text" id="photoUrl2" placeholder="Photo 2 URL">
+                    <input type="text" id="photoUrl3" placeholder="Photo 3 URL">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="resetDefaultsBtn">Reset Defaults</button>
+                <button class="btn btn-primary" id="saveSettingsBtn">Save & Update Experience ✨</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 1: INITIAL ENVELOPE / GIFT UNLOCK -->
+    <section class="screen-section active" id="screenUnlock">
+        <div class="glass-card entrance-card">
+            <div class="sparkle-badge"> Special Delivery For You 💌</div>
+            <div class="gift-box-container" id="giftBoxBtn">
+                <div class="gift-box">
+                    <div class="gift-ribbon-v"></div>
+                    <div class="gift-ribbon-h"></div>
+                    <div class="gift-bow"></div>
+                    <div class="gift-box-lid"></div>
+                    <div class="gift-box-body">
+                        <span class="tap-hint">Tap to Open Magic Box 🎁</span>
+                    </div>
+                </div>
+            </div>
+            <h1 class="glow-title">Hey <span class="bestie-name-text">Bestie</span>! ✨</h1>
+            <p class="subtitle">I created something very special, unique & unforgettable just for you today.</p>
+            <button class="btn-glow" id="startExperienceBtn">
+                <span>Unlock Your Birthday Surprise</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- STEP 2: MAIN EXPERIENCE DASHBOARD -->
+    <main class="main-container hidden" id="mainContainer">
+        
+        <!-- HEADER HERO -->
+        <header class="hero-section">
+            <div class="floating-badge">🎂 Today Is Your Day!</div>
+            <h1 class="hero-title">Happy Birthday, <span class="bestie-name-text highlight-gradient">Bestie</span>! 🎉</h1>
+            <p class="hero-subtitle" id="heroCustomWish">
+                To the one who brings infinite joy, crazy laughter, and unconditional support into my life—may your birthday be as magical, bright, and extraordinary as you are!
+            </p>
+
+            <div class="countdown-wrapper">
+                <div class="countdown-badge"><i class="fa-solid fa-heart beat"></i> Celebrating You Always</div>
+            </div>
+        </header>
+
+        <!-- SECTION A: VIRTUAL INTERACTIVE CAKE -->
+        <section class="card-section cake-section">
+            <div class="section-header">
+                <h2><i class="fa-solid fa-cake-candles icon-pink"></i> Make A Wish & Blow The Candles!</h2>
+                <p>Click on each candle flame to extinguish it and make your secret birthday wish come true! ✨</p>
+            </div>
+
+            <div class="cake-display">
+                <div class="cake-container">
+                    <!-- Candles -->
+                    <div class="candles-row" id="candlesRow">
+                        <div class="candle-wrapper" data-candle="1">
+                            <div class="flame" id="flame1"></div>
+                            <div class="wick"></div>
+                            <div class="candle candle-stripe-1"></div>
+                        </div>
+                        <div class="candle-wrapper" data-candle="2">
+                            <div class="flame" id="flame2"></div>
+                            <div class="wick"></div>
+                            <div class="candle candle-stripe-2"></div>
+                        </div>
+                        <div class="candle-wrapper" data-candle="3">
+                            <div class="flame" id="flame3"></div>
+                            <div class="wick"></div>
+                            <div class="candle candle-stripe-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- Cake Structure -->
+                    <div class="cake-layer layer-top">
+                        <div class="icing-drip"></div>
+                        <div class="cake-decorations">
+                            <span>🌸</span><span>⭐</span><span>🍓</span><span>⭐</span><span>🌸</span>
+                        </div>
+                    </div>
+                    <div class="cake-layer layer-middle">
+                        <div class="icing-drip"></div>
+                    </div>
+                    <div class="cake-layer layer-bottom">
+                        <div class="sprinkles"></div>
+                    </div>
+                    <div class="cake-plate"></div>
+                </div>
+            </div>
+
+            <div class="wish-status-box" id="wishStatusBox">
+                <span id="wishStatusText">✨ Candles are glowing bright! Click them one by one to blow them out.</span>
+            </div>
+        </section>
+
+        <!-- SECTION B: POLAROID MEMORY LANE -->
+        <section class="card-section polaroid-section">
+            <div class="section-header">
+                <h2><i class="fa-solid fa-camera-retro icon-purple"></i> Our Unforgettable Memories</h2>
+                <p>Hover & click to tilt the polaroids! Memories created with love.</p>
+            </div>
+
+            <div class="polaroid-grid">
+                <div class="polaroid-card tilt-left" id="polaroidCard1">
+                    <div class="tape"></div>
+                    <div class="polaroid-img-wrapper">
+                        <img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=600&q=80" alt="Fun Times" id="imgDisplay1">
+                    </div>
+                    <div class="polaroid-caption">
+                        <span class="handwritten">Partners in Crime 🤪</span>
+                    </div>
+                </div>
+
+                <div class="polaroid-card tilt-straight" id="polaroidCard2">
+                    <div class="tape tape-purple"></div>
+                    <div class="polaroid-img-wrapper">
+                        <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80" alt="Forever Besties" id="imgDisplay2">
+                    </div>
+                    <div class="polaroid-caption">
+                        <span class="handwritten">Laughter & Late Night Talks ☕</span>
+                    </div>
+                </div>
+
+                <div class="polaroid-card tilt-right" id="polaroidCard3">
+                    <div class="tape"></div>
+                    <div class="polaroid-img-wrapper">
+                        <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=600&q=80" alt="Golden Moments" id="imgDisplay3">
+                    </div>
+                    <div class="polaroid-caption">
+                        <span class="handwritten">To Infinite Memories 🥂</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION C: 3D SECRET FLIP CARDS -->
+        <section class="card-section secret-cards-section">
+            <div class="section-header">
+                <h2><i class="fa-solid fa-envelope-open-text icon-gold"></i> Secret Wishes & Promises</h2>
+                <p>Click on any card to flip it over and reveal a heartfelt secret message!</p>
+            </div>
+
+            <div class="flip-cards-grid">
+                <!-- Card 1 -->
+                <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <div class="card-icon"><i class="fa-solid fa-crown"></i></div>
+                            <h3>Why You Are Special</h3>
+                            <span class="tap-label">Click to Flip 🔄</span>
+                        </div>
+                        <div class="flip-card-back">
+                            <i class="fa-solid fa-quote-left quote-icon"></i>
+                            <p>You have a heart of pure gold and a soul that brightens even the darkest days. Thank you for always understanding me without saying a word!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front card-front-pink">
+                            <div class="card-icon"><i class="fa-solid fa-laugh-squint"></i></div>
+                            <h3>Our Crazy Inside Joke</h3>
+                            <span class="tap-label">Click to Flip 🔄</span>
+                        </div>
+                        <div class="flip-card-back">
+                            <i class="fa-solid fa-quote-left quote-icon"></i>
+                            <p>No matter how old we get, remember we are still going to be the wild, unstoppable duo causing chaos and laughing until our stomachs hurt!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front card-front-gold">
+                            <div class="card-icon"><i class="fa-solid fa-glass-cheers"></i></div>
+                            <h3>My Birthday Promise</h3>
+                            <span class="tap-label">Click to Flip 🔄</span>
+                        </div>
+                        <div class="flip-card-back">
+                            <i class="fa-solid fa-quote-left quote-icon"></i>
+                            <p>I promise to stand by you through every high and low, celebrate all your wins, and eat double cake with you forever & always!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION D: REASON SLOT MACHINE / MAGIC GENERATOR -->
+        <section class="card-section slot-section">
+            <div class="glass-card slot-card">
+                <div class="slot-badge"><i class="fa-solid fa-dice-d20"></i> Interactive Fun</div>
+                <h2>The "Why You're The Ultimate Bestie" Machine 🎰</h2>
+                <p>Press the button to generate a random reason why you are so awesome!</p>
+
+                <div class="slot-display-box" id="slotDisplayBox">
+                    <span id="slotText">✨ Click "Spin Memory" below!</span>
+                </div>
+
+                <button class="btn-glow btn-spin" id="spinSlotBtn">
+                    <i class="fa-solid fa-shuffle"></i> Spin Bestie Quote!
+                </button>
+            </div>
+        </section>
+
+        <!-- FOOTER SIGNATURE -->
+        <footer class="footer-section">
+            <div class="heart-pulse"><i class="fa-solid fa-heart"></i></div>
+            <h3>Made with endless love & affection for <span class="bestie-name-text">Bestie</span></h3>
+            <p>From your best friend for life, <span id="senderNameText">With Love</span> ❤️</p>
+            <button class="btn-confetti-burst" id="triggerConfettiBtn">
+                <i class="fa-solid fa-sparkles"></i> Celebrate With Confetti Burst 🎉
+            </button>
+        </footer>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
